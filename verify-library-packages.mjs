@@ -36,7 +36,6 @@ const libraries = [
   'nestjs-auth-core',
   'nestjs-auth-keycloak',
   'nestjs-auth-entra',
-  'nestjs-auth',
   'nestjs-admin-auth',
   'nestjs-cache',
 ];

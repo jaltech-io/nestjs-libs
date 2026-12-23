@@ -27,7 +27,7 @@ export type SessionStoreConfig = { type: 'memory' } | { type: 'redis'; url: stri
  * quel token sans que `nestjs-cache` connaisse ce token.
  *
  * @example
- * import { UMA_CACHE } from 'nestjs-auth';
+ * import { UMA_CACHE } from '@jaltech/nestjs-auth-core';
  * extras: [{ provide: UMA_CACHE, config: { type: 'redis', url: process.env.REDIS_URL, namespace: 'uma' } }]
  */
 export type CacheExtra = {
@@ -62,7 +62,7 @@ export type CacheConfig = {
    * `CacheModule` étant global, ces tokens sont disponibles dans tout le conteneur DI.
    *
    * @example
-   * import { UMA_CACHE } from 'nestjs-auth';
+   * import { UMA_CACHE } from '@jaltech/nestjs-auth-core';
    *
    * CacheModule.register({
    *   store:  { type: 'redis', url: process.env.REDIS_URL, namespace: 'app' },

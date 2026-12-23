@@ -10,13 +10,14 @@ Generic, provider-agnostic NestJS building blocks published to npm under the [`@
 | `@jaltech/nestjs-auth-core` | [![npm](https://img.shields.io/npm/v/@jaltech/nestjs-auth-core)](https://www.npmjs.com/package/@jaltech/nestjs-auth-core) | Provider-agnostic authentication & authorization: contracts, guards, decorators, token sources, application-managed principals, back-channel logout. | [Read](nestjs-auth-core/README.md) |
 | `@jaltech/nestjs-auth-keycloak` | [![npm](https://img.shields.io/npm/v/@jaltech/nestjs-auth-keycloak)](https://www.npmjs.com/package/@jaltech/nestjs-auth-keycloak) | Keycloak provider: OIDC/JWKS validation, UMA with decision cache, multi-realm, Keycloak Organizations. | [Read](nestjs-auth-keycloak/README.md) |
 | `@jaltech/nestjs-auth-entra` | [![npm](https://img.shields.io/npm/v/@jaltech/nestjs-auth-entra)](https://www.npmjs.com/package/@jaltech/nestjs-auth-entra) | Microsoft Entra ID provider: v1/v2 access tokens, tenant, audience, scopes, members-only checks. | [Read](nestjs-auth-entra/README.md) |
-| `@jaltech/nestjs-auth` | [![npm](https://img.shields.io/npm/v/@jaltech/nestjs-auth)](https://www.npmjs.com/package/@jaltech/nestjs-auth) | **Superseded** by `nestjs-auth-core` + a provider package (see the [Keycloak migration guide](nestjs-auth-keycloak/README.md#migrating-from-jaltechnestjs-auth)). Kept for existing consumers. | [Read](nestjs-auth/README.md) |
 | `@jaltech/nestjs-admin-auth` | [![npm](https://img.shields.io/npm/v/@jaltech/nestjs-admin-auth)](https://www.npmjs.com/package/@jaltech/nestjs-admin-auth) | Keycloak Admin REST operations (users, groups, sessions, client roles, authorization services) behind DI tokens. | [Read](nestjs-admin-auth/README.md) |
 | `@jaltech/nestjs-cache` | [![npm](https://img.shields.io/npm/v/@jaltech/nestjs-cache)](https://www.npmjs.com/package/@jaltech/nestjs-cache) | Cache and `express-session` store abstraction (Redis / in-memory) behind DI tokens, following the Dependency Inversion Principle. | [Read](nestjs-cache/README.md) |
 
+> `@jaltech/nestjs-auth` has been removed from this repository. It is replaced by `nestjs-auth-core` + a provider package: see the [Keycloak migration guide](nestjs-auth-keycloak/README.md#migrating-from-jaltechnestjs-auth).
+
 ## Package isolation
 
-The packages are intentionally isolated from one another — there are **no cross-imports** between them, with one exception: the auth provider packages (`nestjs-auth-keycloak`, `nestjs-auth-entra`) depend on `nestjs-auth-core` as a peer dependency. When two packages need to cooperate (for example, backing the `nestjs-auth` UMA decision cache with the Redis store from `nestjs-cache`), the **consuming application is the composition root**: it is the only place that imports both and wires them together through dependency injection.
+The packages are intentionally isolated from one another — there are **no cross-imports** between them, with one exception: the auth provider packages (`nestjs-auth-keycloak`, `nestjs-auth-entra`) depend on `nestjs-auth-core` as a peer dependency. When two packages need to cooperate (for example, backing the `nestjs-auth-keycloak` UMA decision cache with the Redis store from `nestjs-cache`), the **consuming application is the composition root**: it is the only place that imports both and wires them together through dependency injection.
 
 ## Development
 
@@ -38,13 +39,13 @@ See also [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## Releasing
 
-Releases are published to npm by GitHub Actions (`.github/workflows/release.yml`), triggered by pushing a git tag of the form `<package>@<version>` (e.g. `nestjs-auth@0.3.2`):
+Releases are published to npm by GitHub Actions (`.github/workflows/release.yml`), triggered by pushing a git tag of the form `<package>@<version>` (e.g. `nestjs-auth-core@0.1.1`):
 
 1. Bump `version` in `<package>/package.json` and add a `CHANGELOG.md` entry, then merge to `main`.
 2. Tag the release commit and push the tag:
    ```bash
-   git tag nestjs-auth@0.3.2
-   git push origin nestjs-auth@0.3.2
+   git tag nestjs-auth-core@0.1.1
+   git push origin nestjs-auth-core@0.1.1
    ```
 3. The workflow validates the package (name, version matching the tag, MIT license, `publishConfig.access: public`, and that the tagged commit is on `main`), runs `pnpm check`, performs an `npm pack --dry-run`, and publishes.
 

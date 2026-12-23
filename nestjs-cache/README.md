@@ -220,8 +220,8 @@ app.use(session({
 The `extras` array binds a store under **any** DI token — including tokens defined in other libraries — without `nestjs-cache` knowing anything about those tokens. Because `CacheModule` is global, the extra tokens are available throughout the DI container.
 
 ```typescript
-// app.module.ts — example with the UMA_CACHE token from @jaltech/nestjs-auth
-import { UMA_CACHE } from '@jaltech/nestjs-auth';
+// app.module.ts — example with the UMA_CACHE token from @jaltech/nestjs-auth-core
+import { UMA_CACHE } from '@jaltech/nestjs-auth-core';
 
 CacheModule.register({
   store: { type: 'redis', url: process.env.REDIS_URL!, namespace: 'app' },
@@ -232,10 +232,10 @@ CacheModule.register({
 });
 ```
 
-`nestjs-auth` and `nestjs-cache` are unaware of each other. The application (`app.module.ts`) is the only place that knows both — this is the **composition root**.
+`nestjs-auth-core` and `nestjs-cache` are unaware of each other. The application (`app.module.ts`) is the only place that knows both — this is the **composition root**.
 
 ```
-nestjs-auth   ──────────────────────────┐
+nestjs-auth-core ───────────────────────┐
                                          ▼
                                   app.module.ts  ← composition root
                                          ▲
@@ -297,7 +297,8 @@ These classes are **not** part of the public API. If you need a custom implement
 ```typescript
 import { Module } from '@nestjs/common';
 import { CacheModule } from '@jaltech/nestjs-cache';
-import { UMA_CACHE, KeycloakModule, TokenValidation, PolicyEnforcementMode } from '@jaltech/nestjs-auth';
+import { AuthModule, PolicyEnforcementMode, TokenValidation, UMA_CACHE, type IUmaCache } from '@jaltech/nestjs-auth-core';
+import { KeycloakProvider } from '@jaltech/nestjs-auth-keycloak';
 
 @Module({
   imports: [
@@ -308,22 +309,29 @@ import { UMA_CACHE, KeycloakModule, TokenValidation, PolicyEnforcementMode } fro
       // BFF session store (HTTP-only cookie)
       sessionStore: { type: 'redis', url: process.env.REDIS_URL! },
 
-      // UMA store for nestjs-auth — dedicated namespace, zero coupling between the libraries
+      // UMA store for nestjs-auth-keycloak — dedicated namespace, zero coupling between the libraries
       extras: [
         { provide: UMA_CACHE, config: { type: 'redis', url: process.env.REDIS_URL!, namespace: 'uma' } },
       ],
     }),
 
-    KeycloakModule.register({
-      authServerUrl: process.env.KEYCLOAK_URL!,
-      realm: process.env.KEYCLOAK_REALM!,
-      clientId: process.env.KEYCLOAK_CLIENT_ID!,
-      secret: process.env.KEYCLOAK_CLIENT_SECRET!,
-      policyEnforcement: PolicyEnforcementMode.PERMISSIVE,
-      tokenValidation: TokenValidation.OFFLINE,
-      cookieKey: 'KEYCLOAK_JWT',
-      umaCacheTtl: 15 * 60 * 1000,
-      // no umaCacheStore here — KeycloakModule injects UMA_CACHE automatically
+    // The provider is built before DI: the UMA store is passed explicitly through registerAsync
+    AuthModule.registerAsync({
+      inject: [UMA_CACHE],
+      useFactory: (umaCache: IUmaCache) => ({
+        provider: KeycloakProvider.create({
+          authServerUrl: process.env.KEYCLOAK_URL!,
+          realm: process.env.KEYCLOAK_REALM!,
+          clientId: process.env.KEYCLOAK_CLIENT_ID!,
+          secret: process.env.KEYCLOAK_CLIENT_SECRET!,
+          verifyTokenAudience: true,
+          umaCacheTtl: 15 * 60 * 1000,
+          umaCacheStore: umaCache,
+        }),
+        policyEnforcement: PolicyEnforcementMode.PERMISSIVE,
+        tokenValidation: TokenValidation.OFFLINE,
+        cookieKey: 'KEYCLOAK_JWT',
+      }),
     }),
   ],
 })

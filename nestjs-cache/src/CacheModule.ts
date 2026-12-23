@@ -22,8 +22,8 @@ import type { CacheModuleAsyncOptions } from './types/CacheModuleAsyncOptions';
  * de configuration — jamais de classes concrètes.
  *
  * @example
- * // Configuration statique avec store UMA pour nestjs-auth
- * import { UMA_CACHE } from 'nestjs-auth';
+ * // Configuration statique avec store UMA pour @jaltech/nestjs-auth-keycloak
+ * import { UMA_CACHE } from '@jaltech/nestjs-auth-core';
  *
  * CacheModule.register({
  *   store:        { type: 'redis', url: process.env.REDIS_URL, namespace: 'app' },
